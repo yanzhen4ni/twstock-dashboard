@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台股題材 × 美股夜盤儀表板</title>
+<style>
+  :root{
+    --bg:#0e1117; --panel:#161b22; --line:#2a323d; --txt:#e6edf3; --dim:#8b949e;
+    --up:#e5534b; --down:#3fb950; --flat:#6e7681; --accent:#58a6ff;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f6f8fa; --panel:#fff; --line:#d8dee4; --txt:#1f2328; --dim:#636c76; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;}
+  .wrap{max-width:1180px;margin:0 auto;padding:16px}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+         padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:16px}
+  h1{font-size:18px;margin:0;letter-spacing:.5px}
+  .meta{font-size:12px;color:var(--dim)}
+  button{background:var(--panel);color:var(--txt);border:1px solid var(--line);
+         border-radius:6px;padding:7px 14px;font-size:13px;cursor:pointer}
+  button:hover{border-color:var(--accent);color:var(--accent)}
+  button:disabled{opacity:.5;cursor:progress}
+  .idx{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .idx div{background:var(--panel);border:1px solid var(--line);border-radius:6px;
+           padding:8px 12px;font-size:13px;min-width:130px}
+  .idx b{display:block;font-size:11px;color:var(--dim);font-weight:400;margin-bottom:2px}
+  h2{font-size:14px;margin:20px 0 10px;color:var(--dim);font-weight:600;letter-spacing:1px}
+  /* 熱力圖 */
+  .heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+  .cell{border-radius:6px;padding:10px 8px;cursor:pointer;border:1px solid transparent;
+        transition:transform .12s;color:#fff;text-align:center;user-select:none}
+  .cell:hover{transform:translateY(-2px);border-color:#fff6}
+  .cell.on{outline:2px solid var(--accent);outline-offset:1px}
+  .cell .n{font-size:13px;font-weight:600;line-height:1.35}
+  .cell .p{font-size:15px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+  .cell .c{font-size:10px;opacity:.75;margin-top:2px}
+  /* 展開明細 */
+  #detail{margin-top:12px;background:var(--panel);border:1px solid var(--line);
+          border-radius:8px;padding:14px;display:none}
+  #detail h3{margin:0 0 10px;font-size:15px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-weight:400;font-size:12px}
+  th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--flat)}
+  /* 美股夜盤：虛線框區隔 */
+  .night{border:2px dashed var(--line);border-radius:10px;padding:14px;margin-top:22px}
+  .night h2{margin-top:0}
+  .fut{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+  .fut div{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px}
+  .fut .fn{font-size:12px;color:var(--dim)}
+  .fut .fp{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px}
+  .fut .fc{font-size:12px;font-weight:600}
+  /* 新聞 / 問答 */
+  .ask{margin-top:22px;background:var(--panel);border:1px solid var(--line);
+       border-radius:8px;padding:14px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  input[type=text]{flex:1;min-width:200px;background:var(--bg);color:var(--txt);
+    border:1px solid var(--line);border-radius:6px;padding:9px 12px;font-size:14px}
+  input[type=text]:focus{outline:none;border-color:var(--accent)}
+  .chips{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:12px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);
+        color:var(--dim);cursor:pointer}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  #answer{margin-top:14px;font-size:14px;line-height:1.75;white-space:pre-wrap}
+  #answer:empty{display:none}
+  .src{margin-top:12px;font-size:12px;border-top:1px solid var(--line);padding-top:10px}
+  .src a{color:var(--accent);text-decoration:none} .src a:hover{text-decoration:underline}
+  .src li{margin-bottom:5px;color:var(--dim)}
+  .tip{font-size:11px;color:var(--dim);margin-top:6px}
+  footer{margin:28px 0 10px;font-size:11px;color:var(--dim);text-align:center;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>台股題材 × 美股夜盤儀表板</h1>
+    <div class="meta">資料時間：<span id="ts">—</span></div>
+  </div>
+  <div class="row">
+    <button id="btnRefresh">↻ 更新盤面</button>
+  </div>
+</header>
+
+<div class="idx" id="idx"></div>
+
+<h2>題材族群熱力圖　<span style="font-weight:400;color:var(--dim)">（紅漲綠跌，點擊展開代表股）</span></h2>
+<div class="heat" id="heat"></div>
+<div id="detail"></div>
+
+<section class="night">
+  <h2>美股夜盤期貨 / 盤後連動</h2>
+  <div class="fut" id="fut"></div>
+  <div class="tip">＊台股夜盤期貨 17:00–翌日05:00；美股期貨為近月連續合約報價，僅供盤勢參考。</div>
+</section>
+
+<section class="ask">
+  <h2>新聞檢索與問答　<span style="font-weight:400;color:var(--dim)">（輸入後才會觸發爬取）</span></h2>
+  <div class="row">
+    <input type="text" id="q" placeholder="例如：AI 伺服器族群今天為什麼大漲？" autocomplete="off">
+    <button id="btnAsk">查詢</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div id="answer"></div>
+  <div class="src" id="src"></div>
+</section>
+
+<footer>
+  資料來源：台灣證券交易所 / 證券櫃檯買賣中心 OpenAPI、Yahoo Finance、Google News。<br>
+  本頁為資訊彙整工具，不構成任何投資建議；報價可能延遲，交易前請以官方揭示為準。
+</footer>
+</div>
+
+<script>
+const API = '';                       // 同源部署留空；分離部署填 http://host:5000
+const $ = id => document.getElementById(id);
+const fmt = n => (n===null||n===undefined||isNaN(n)) ? '—'
+      : Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sign = p => (p>0?'+':'') + fmt(p) + '%';
+const cls  = p => p>0?'up':(p<0?'down':'flat');
+
+// 台股慣例：紅漲綠跌。以漲跌幅絕對值決定濃度（3% 以上飽和）
+function heatColor(p){
+  if(p===null||p===undefined||isNaN(p)) return '#6e7681';
+  const t = Math.min(Math.abs(p)/3, 1);
+  const l = 46 - t*16;                                   // 46% → 30%
+  const s = 20 + t*58;                                   // 20% → 78%
+  return `hsl(${p>=0?4:140}deg ${s}% ${l}%)`;
+}
+
+// ---------- 離線示範資料（後端未啟動時的 fallback）----------
+const DEMO = {
+  updated_at:'（示範資料）', source:'demo',
+  indices:[{name:'加權指數',price:23150.4,chg_pct:0.82},{name:'櫃買指數',price:265.31,chg_pct:-0.34},
+           {name:'台指期夜盤',price:23188,chg_pct:0.16}],
+  themes:[
+    {name:'AI 伺服器',avg_chg:2.41,stocks:[{id:'2317',name:'鴻海',price:212.5,chg_pct:3.16},
+      {id:'3231',name:'緯創',price:118.0,chg_pct:2.61},{id:'2382',name:'廣達',price:295.5,chg_pct:1.46}]},
+    {name:'半導體',avg_chg:1.12,stocks:[{id:'2330',name:'台積電',price:1105,chg_pct:1.38},
+      {id:'2454',name:'聯發科',price:1385,chg_pct:0.73}]},
+    {name:'重電',avg_chg:-1.83,stocks:[{id:'1503',name:'士電',price:238.5,chg_pct:-2.05},
+      {id:'1519',name:'華城',price:520,chg_pct:-1.61}]},
+    {name:'記憶體',avg_chg:3.42,stocks:[{id:'2408',name:'南亞科',price:78.9,chg_pct:4.10},
+      {id:'2344',name:'華邦電',price:31.5,chg_pct:2.74}]},
+    {name:'金融',avg_chg:0.21,stocks:[{id:'2881',name:'富邦金',price:95.6,chg_pct:0.31},
+      {id:'2882',name:'國泰金',price:68.2,chg_pct:0.11}]},
+    {name:'航運',avg_chg:-0.64,stocks:[{id:'2603',name:'長榮',price:205.0,chg_pct:-0.97},
+      {id:'2609',name:'陽明',price:78.3,chg_pct:-0.31}]}
+  ],
+  us_futures:[{name:'S&P 500 期',symbol:'ES=F',price:6412.25,chg_pct:0.34},
+    {name:'那斯達克100期',symbol:'NQ=F',price:23480.5,chg_pct:0.58},
+    {name:'道瓊期',symbol:'YM=F',price:45120,chg_pct:0.12},
+    {name:'台積電 ADR',symbol:'TSM',price:242.8,chg_pct:1.05},
+    {name:'費半 ETF',symbol:'SOXX',price:268.4,chg_pct:0.91}]
+};
+
+let board = null, activeIdx = -1;
+
+function render(d){
+  board = d; $('ts').textContent = d.updated_at || '—';
+
+  $('idx').innerHTML = (d.indices||[]).map(i=>
+    `<div><b>${i.name}</b>${fmt(i.price)}
+      <span class="${cls(i.chg_pct)}" style="font-size:12px"> ${sign(i.chg_pct)}</span></div>`).join('');
+
+  const th = (d.themes||[]).slice().sort((a,b)=>(b.avg_chg??-99)-(a.avg_chg??-99));
+  $('heat').innerHTML = th.map((t,i)=>
+    `<div class="cell" data-i="${i}" style="background:${heatColor(t.avg_chg)}">
+       <div class="n">${t.name}</div>
+       <div class="p">${sign(t.avg_chg)}</div>
+       <div class="c">${(t.stocks||[]).length} 檔</div>
+     </div>`).join('');
+  board._sorted = th;
+
+  $('fut').innerHTML = (d.us_futures||[]).map(f=>
+    `<div><div class="fn">${f.name} <span style="opacity:.6">${f.symbol||''}</span></div>
+      <div class="fp">${fmt(f.price)}</div>
+      <div class="fc ${cls(f.chg_pct)}">${sign(f.chg_pct)}</div></div>`).join('');
+
+  $('chips').innerHTML = th.slice(0,5).map(t=>
+    `<span class="chip">${t.name} 今日消息</span>`).join('') +
+    `<span class="chip">美股夜盤與台股連動</span>`;
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ $('q').value=c.textContent; ask(); });
+
+  if(activeIdx>=0 && activeIdx<th.length) openTheme(activeIdx); else $('detail').style.display='none';
+}
+
+function openTheme(i){
+  const t = board._sorted[i]; if(!t) return;
+  activeIdx = i;
+  document.querySelectorAll('.cell').forEach(c=>c.classList.toggle('on', +c.dataset.i===i));
+  $('detail').style.display='block';
+  $('detail').innerHTML =
+    `<h3>${t.name}　<span class="${cls(t.avg_chg)}">${sign(t.avg_chg)}</span></h3>
+     <table><thead><tr><th>代號</th><th>名稱</th><th>成交價</th><th>漲跌幅</th></tr></thead><tbody>` +
+    (t.stocks||[]).slice().sort((a,b)=>(b.chg_pct??-99)-(a.chg_pct??-99)).map(s=>
+      `<tr><td>${s.id}</td><td>${s.name}</td><td>${fmt(s.price)}</td>
+        <td class="${cls(s.chg_pct)}">${sign(s.chg_pct)}</td></tr>`).join('') +
+    `</tbody></table>`;
+  $('detail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('heat').addEventListener('click', e=>{
+  const c = e.target.closest('.cell'); if(c) openTheme(+c.dataset.i);
+});
+
+// ---------- 手動更新盤面 ----------
+async function load(refresh){
+  const b = $('btnRefresh'); b.disabled = true; b.textContent = refresh?'抓取中…':'載入中…';
+  try{
+    const r = await fetch(`${API}/api/board${refresh?'?refresh=1':''}`, {cache:'no-store'});
+    if(!r.ok) throw new Error(r.status);
+    render(await r.json());
+  }catch(err){
+    console.warn('後端未啟動，改用示範資料：', err);
+    render(DEMO);
+  }finally{ b.disabled=false; b.textContent='↻ 更新盤面'; }
+}
+$('btnRefresh').onclick = ()=>load(true);
+
+// ---------- 新聞檢索 + 問答（僅使用者觸發）----------
+async function ask(){
+  const q = $('q').value.trim(); if(!q) return;
+  const b = $('btnAsk'); b.disabled = true; b.textContent='查詢中…';
+  $('answer').textContent = '正在檢索新聞並整理…'; $('src').innerHTML='';
+  try{
+    const r = await fetch(`${API}/api/ask`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({q, context: board ? {
+        indices: board.indices,
+        themes: (board.themes||[]).map(t=>({name:t.name, avg_chg:t.avg_chg})),
+        us_futures: board.us_futures } : null})
+    });
+    const d = await r.json();
+    $('answer').textContent = d.answer || d.error || '沒有取得回覆。';
+    $('src').innerHTML = (d.sources||[]).length
+      ? '<b>新聞來源</b><ul>' + d.sources.map(s=>
+          `<li><a href="${s.link}" target="_blank" rel="noopener">${s.title}</a>　${s.published||''}</li>`).join('') + '</ul>'
+      : '';
+  }catch(err){
+    $('answer').textContent = '查詢失敗：請確認後端 server.py 已啟動。（' + err + '）';
+  }finally{ b.disabled=false; b.textContent='查詢'; }
+}
+$('btnAsk').onclick = ask;
+$('q').addEventListener('keydown', e=>{ if(e.key==='Enter') ask(); });
+
+load(false);   // 首次載入讀快取，不主動爬蟲
+</script>
+</body>
+</html>

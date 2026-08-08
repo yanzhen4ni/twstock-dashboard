@@ -1,0 +1,29 @@
+# ── 台股題材儀表板：排程範例（Linux / macOS）────────────────────────
+# 安裝：crontab -e  貼上以下內容（請把路徑換成你的專案位置）
+#
+# 台股 09:00–13:30 每 10 分鐘更新；13:35 收盤定版；
+# 美股夜盤時段（台灣時間 21:30–翌日 05:00）每 30 分鐘更新一次期貨。
+
+PROJ=/opt/twstock-dashboard
+PY=/opt/twstock-dashboard/.venv/bin/python
+
+# 盤中（週一～週五）
+*/10 9-13 * * 1-5   cd $PROJ && $PY fetch_data.py >> logs/fetch.log 2>&1
+
+# 收盤後定版
+35 13 * * 1-5       cd $PROJ && $PY fetch_data.py >> logs/fetch.log 2>&1
+
+# 美股夜盤（跨午夜分兩段寫）
+*/30 21-23 * * 1-5  cd $PROJ && $PY fetch_data.py >> logs/fetch.log 2>&1
+*/30 0-5  * * 2-6   cd $PROJ && $PY fetch_data.py >> logs/fetch.log 2>&1
+
+# 每週日清一次 log
+0 3 * * 0           : > $PROJ/logs/fetch.log
+
+
+# ── Windows 工作排程器（等效指令，於 PowerShell 執行一次即可）──────────
+# $act = New-ScheduledTaskAction -Execute "C:\proj\twstock-dashboard\.venv\Scripts\python.exe" `
+#        -Argument "fetch_data.py" -WorkingDirectory "C:\proj\twstock-dashboard"
+# $trg = New-ScheduledTaskTrigger -Once -At 9:00am `
+#        -RepetitionInterval (New-TimeSpan -Minutes 10) -RepetitionDuration (New-TimeSpan -Hours 8)
+# Register-ScheduledTask -TaskName "twstock-fetch" -Action $act -Trigger $trg

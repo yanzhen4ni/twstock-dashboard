@@ -1,0 +1,12 @@
+# 資料抓取（共用）
+requests>=2.31
+yfinance>=0.2.40
+
+# Discord 推播（bot.py / render.py）
+discord.py>=2.4
+pillow>=10.0
+
+# 網頁版（server.py，只推 Discord 的話可略）
+flask>=3.0
+feedparser>=6.0
+anthropic>=0.69

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+data/board.json
+out/
+.env
