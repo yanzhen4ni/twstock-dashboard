@@ -4,3 +4,6 @@ __pycache__/
 data/board.json
 out/
 .env
+.pytest_cache/
+proxy-shopping/instance/
+proxy-shopping/proxy_shopping.db

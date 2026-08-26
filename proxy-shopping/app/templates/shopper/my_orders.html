@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}代買訂單{% endblock %}
+{% block content %}
+<h2>我的代買訂單</h2>
+<table class="table align-middle">
+  <thead><tr><th>訂單編號</th><th>需求</th><th>我可賺</th><th>狀態</th><th></th></tr></thead>
+  <tbody>
+  {% for order in orders %}
+    <tr>
+      <td>#{{ order.id }}</td>
+      <td>{{ order.request.title }}</td>
+      <td>NT$ {{ order.shopper_amount }}</td>
+      <td><span class="badge bg-info text-dark">{{ order.status.value }}</span></td>
+      <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('orders.detail', order_id=order.id) }}">查看</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-muted">還沒有代買訂單。</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}我的商品{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>我的商品</h2>
+  <a class="btn btn-primary" href="{{ url_for('seller.new_listing') }}">+ 新增商品</a>
+</div>
+<table class="table align-middle">
+  <thead><tr><th>名稱</th><th>價格</th><th>庫存</th><th>狀態</th><th></th></tr></thead>
+  <tbody>
+  {% for l in listings %}
+    <tr>
+      <td>{{ l.name }}</td>
+      <td>NT$ {{ l.price }}</td>
+      <td>{{ l.stock }}</td>
+      <td>{% if l.is_active %}<span class="badge bg-success">上架中</span>{% else %}<span class="badge bg-secondary">已下架</span>{% endif %}</td>
+      <td>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('seller.edit_listing', listing_id=l.id) }}">編輯</a>
+        <form method="post" action="{{ url_for('seller.delete_listing', listing_id=l.id) }}" class="d-inline"
+              onsubmit="return confirm('確定要刪除/下架這個商品嗎？');">
+          {% include "_csrf.html" %}
+          <button class="btn btn-sm btn-outline-danger">刪除</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-muted">還沒有上架任何商品。</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

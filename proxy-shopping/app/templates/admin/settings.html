@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_formhelpers.html" import render_field %}
+{% block title %}分潤設定{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2>分潤比例設定</h2>
+    <p class="text-muted">三個比例總和必須是 1（=100%）。變更只會套用在之後新成立的訂單，不會影響已存在的訂單。</p>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ render_field(form.shopper_share) }}
+      {{ render_field(form.seller_share) }}
+      {{ render_field(form.platform_share) }}
+      {{ form.submit(class="btn btn-primary") }}
+    </form>
+  </div>
+</div>
+{% endblock %}

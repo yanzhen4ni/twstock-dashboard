@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}模擬付款{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="alert alert-warning">這是開發測試用的模擬付款頁面，不會有任何真實金流。正式上線請改用 Stripe 或其他金流。</div>
+    <h2>付款</h2>
+    <p>訂單 #{{ order.id }}　金額：NT$ {{ payment.amount }}</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="reference" value="{{ payment.provider_reference }}">
+      <button class="btn btn-success btn-lg">模擬付款成功</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

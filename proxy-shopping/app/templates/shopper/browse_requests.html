@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}瀏覽需求{% endblock %}
+{% block content %}
+<h2>開放中的需求</h2>
+<div class="row g-3">
+{% for req in requests %}
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">{{ req.title }}</h5>
+        <p class="card-text">{{ req.description[:120] }}{% if req.description|length > 120 %}...{% endif %}</p>
+        {% if req.budget %}<p class="text-muted small">預算參考：NT$ {{ req.budget }}</p>{% endif %}
+        <a class="btn btn-primary btn-sm" href="{{ url_for('shopper.request_detail', request_id=req.id) }}">回覆報價</a>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <p class="text-muted">目前沒有開放中的需求。</p>
+{% endfor %}
+</div>
+{% endblock %}

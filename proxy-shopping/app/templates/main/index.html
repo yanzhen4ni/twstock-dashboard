@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}代購媒合平台{% endblock %}
+{% block content %}
+<div class="p-5 mb-4 bg-light rounded-3">
+  <h1 class="display-6">買家發需求，代買家幫你買，賣家出貨</h1>
+  <p class="lead">目前有 {{ open_count }} 筆開放中的代購需求。</p>
+  <p>
+    分潤機制：代買家賺 {{ (shopper_share * 100) | round(1) }}%、
+    賣家賺 {{ (seller_share * 100) | round(1) }}%、
+    平台抽成 {{ (platform_share * 100) | round(1) }}%。
+  </p>
+  {% if not current_user.is_authenticated %}
+  <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register') }}">立即註冊</a>
+  <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('auth.login') }}">登入</a>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title">我是買家</h5>
+        <p class="card-text">發布你想買的東西，等代買家回覆報價與所需天數，選一個最合適的接受即可。</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title">我是代買家</h5>
+        <p class="card-text">瀏覽開放中的需求，引用賣家商品送出報價，賺取 {{ (shopper_share * 100) | round(0) }}% 的服務費。</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title">我是賣家</h5>
+        <p class="card-text">上架你的商品，讓代買家引用你的商品去回覆買家的需求，訂單完成後收款。</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

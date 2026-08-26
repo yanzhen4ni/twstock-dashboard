@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}我的需求{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>我的需求</h2>
+  <a class="btn btn-primary" href="{{ url_for('buyer.new_request') }}">+ 發布新需求</a>
+</div>
+<table class="table table-hover align-middle">
+  <thead><tr><th>標題</th><th>狀態</th><th>報價數</th><th>建立時間</th><th></th></tr></thead>
+  <tbody>
+  {% for req in requests %}
+    <tr>
+      <td>{{ req.title }}</td>
+      <td><span class="badge bg-secondary">{{ req.status.value }}</span></td>
+      <td>{{ req.offers.count() }}</td>
+      <td>{{ req.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('buyer.request_detail', request_id=req.id) }}">查看</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-muted">還沒有發布過需求。</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
