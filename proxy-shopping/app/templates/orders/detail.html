@@ -54,5 +54,12 @@
 
 {% if order.status.value == "completed" %}
 <div class="alert alert-success mt-3">訂單已完成，感謝使用！</div>
+  {% if current_user.id in [order.shopper_id, order.seller_id] %}
+    {% if order.payout_confirmed %}
+    <p class="text-muted">款項已於 {{ order.payout_confirmed_at.strftime("%Y-%m-%d") }} 撥款完成。</p>
+    {% else %}
+    <p class="text-muted">款項將由平台人工撥款給你，請留意通知。</p>
+    {% endif %}
+  {% endif %}
 {% endif %}
 {% endblock %}

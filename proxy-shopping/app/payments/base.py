@@ -1,11 +1,18 @@
 from dataclasses import dataclass
-from typing import Optional
+from typing import Optional, Dict
 
 
 @dataclass
 class CheckoutResult:
-    redirect_url: str
+    """付款導轉方式擇一：
+    - redirect_url：直接 302 導向（如 Stripe Checkout）
+    - post_url + post_fields：導向一個會自動 POST 到金流商收銀台的中繼頁面
+      （如藍新 NewebPay MPG，參數只能用 POST body 帶過去，不能放在 URL 上）
+    """
     provider_reference: str
+    redirect_url: Optional[str] = None
+    post_url: Optional[str] = None
+    post_fields: Optional[Dict[str, str]] = None
 
 
 @dataclass

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}正在導向付款頁面{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <p>正在導向金流商付款頁面，請稍候...</p>
+  <div class="spinner-border" role="status"></div>
+</div>
+<form id="gateway-form" method="post" action="{{ post_url }}">
+  {% for key, value in post_fields.items() %}
+  <input type="hidden" name="{{ key }}" value="{{ value }}">
+  {% endfor %}
+  <noscript><button type="submit" class="btn btn-primary">前往付款頁面</button></noscript>
+</form>
+<script>document.getElementById("gateway-form").submit();</script>
+{% endblock %}

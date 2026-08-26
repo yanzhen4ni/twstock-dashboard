@@ -4,10 +4,10 @@ from flask_login import login_required
 from sqlalchemy import func
 
 from app.extensions import db
-from app.models import User, ProxyRequest, Offer, Order, OrderStatus
+from app.models import User, ProxyRequest, Offer, Order, OrderStatus, utcnow
 from app.utils import role_required, get_shares, set_shares
 from . import bp
-from .forms import ShareSettingsForm
+from .forms import ShareSettingsForm, PayoutForm
 
 
 @bp.route("/")
@@ -61,6 +61,26 @@ def toggle_active(user_id):
 def orders():
     all_orders = Order.query.order_by(Order.created_at.desc()).all()
     return render_template("admin/orders.html", orders=all_orders)
+
+
+@bp.route("/orders/<int:order_id>/mark-payout", methods=["POST"])
+@login_required
+@role_required("admin")
+def mark_payout(order_id):
+    """目前沒有串接金流商的自動分帳撥款 API，管理員人工轉帳給代買家/賣家後在這裡標記。"""
+    order = Order.query.get_or_404(order_id)
+    form = PayoutForm()
+    if order.status != OrderStatus.COMPLETED:
+        flash("只有已完成的訂單才能標記撥款。", "warning")
+    elif form.validate_on_submit():
+        order.payout_confirmed = True
+        order.payout_confirmed_at = utcnow()
+        order.payout_note = form.note.data
+        db.session.commit()
+        flash(f"訂單 #{order.id} 已標記為人工撥款完成。", "success")
+    else:
+        flash("標記失敗，請重新送出。", "danger")
+    return redirect(url_for("admin.orders"))
 
 
 @bp.route("/settings", methods=["GET", "POST"])

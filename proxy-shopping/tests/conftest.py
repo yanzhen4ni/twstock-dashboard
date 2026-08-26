@@ -17,6 +17,12 @@ class TestConfig(Config):
     SERVER_NAME = "localhost"
     MAIL_SERVER = None
 
+    # 測試用假金鑰，只用來驗證加解密邏輯本身是否自洽，不對應任何真實藍新帳號。
+    NEWEBPAY_MERCHANT_ID = "MS12345678"
+    NEWEBPAY_HASH_KEY = "12345678901234567890123456789012"  # 32 碼
+    NEWEBPAY_HASH_IV = "1234567890123456"  # 16 碼
+    NEWEBPAY_ENV = "sandbox"
+
 
 @pytest.fixture()
 def app():

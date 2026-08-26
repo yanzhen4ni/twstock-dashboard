@@ -7,4 +7,5 @@ Flask-Mail==0.10.0
 email-validator==2.2.0
 python-dotenv==1.0.1
 stripe==10.12.0
+pycryptodome==3.20.0
 gunicorn==22.0.0

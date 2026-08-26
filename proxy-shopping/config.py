@@ -32,6 +32,13 @@ class Config:
     STRIPE_PUBLISHABLE_KEY = os.getenv("STRIPE_PUBLISHABLE_KEY")
     STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET")
 
+    # 藍新科技 NewebPay：台灣本地第三方支付／價金保管，適合多方分潤的媒合平台。
+    # 需先與藍新簽約成為特約商店才會拿到這三個值；沙盒環境可先用他們提供的測試商店資料。
+    NEWEBPAY_MERCHANT_ID = os.getenv("NEWEBPAY_MERCHANT_ID")
+    NEWEBPAY_HASH_KEY = os.getenv("NEWEBPAY_HASH_KEY")
+    NEWEBPAY_HASH_IV = os.getenv("NEWEBPAY_HASH_IV")
+    NEWEBPAY_ENV = os.getenv("NEWEBPAY_ENV", "sandbox")  # sandbox | production
+
     SITE_URL = os.getenv("SITE_URL", "http://127.0.0.1:5000")
 
     WTF_CSRF_TIME_LIMIT = None

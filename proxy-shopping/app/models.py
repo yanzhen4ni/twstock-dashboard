@@ -186,6 +186,12 @@ class Order(db.Model):
     paid_at = db.Column(db.DateTime(timezone=True))
     completed_at = db.Column(db.DateTime(timezone=True))
 
+    # 目前還沒有串接金流商的「分帳撥款」API（需要簽約後才有平台商金流模組文件），
+    # 撥款給代買家／賣家先由管理員人工轉帳後在後台標記，這兩個欄位只是記錄該次人工撥款。
+    payout_confirmed = db.Column(db.Boolean, default=False, nullable=False)
+    payout_confirmed_at = db.Column(db.DateTime(timezone=True))
+    payout_note = db.Column(db.String(255))
+
     request = db.relationship("ProxyRequest", backref="order", uselist=False)
     buyer = db.relationship("User", foreign_keys=[buyer_id])
     shopper = db.relationship("User", foreign_keys=[shopper_id])

@@ -45,6 +45,11 @@ def checkout(order_id):
     db.session.add(payment)
     db.session.commit()
 
+    if result.post_fields:
+        # 有些金流商（如藍新 NewebPay）的收銀台參數只能用 POST body 帶過去，
+        # 沒辦法用一般的 302 導向網址，改渲染一個會自動送出的中繼頁面。
+        return render_template("orders/checkout_redirect.html",
+                                post_url=result.post_url, post_fields=result.post_fields)
     return redirect(result.redirect_url)
 
 
@@ -69,6 +74,22 @@ def mock_checkout(order_id):
     return render_template("orders/mock_checkout.html", order=order, payment=payment)
 
 
+def _handle_webhook_event(event):
+    payment = Payment.query.filter_by(provider_reference=event.provider_reference).first()
+    if payment is None:
+        return None
+    if event.succeeded and payment.status != PaymentStatus.SUCCEEDED:
+        payment.status = PaymentStatus.SUCCEEDED
+        payment.raw_payload = event.raw_payload
+        db.session.commit()
+        mark_order_paid(payment.order)
+    elif not event.succeeded:
+        payment.status = PaymentStatus.FAILED
+        payment.raw_payload = event.raw_payload
+        db.session.commit()
+    return payment
+
+
 @bp.route("/stripe/webhook", methods=["POST"])
 @csrf.exempt
 def stripe_webhook():
@@ -81,21 +102,38 @@ def stripe_webhook():
         current_app.logger.warning("stripe webhook 驗證失敗：%s", e)
         return {"error": "invalid signature"}, 400
 
-    payment = Payment.query.filter_by(provider_reference=event.provider_reference).first()
-    if payment is None:
-        return {"status": "ignored"}, 200
-
-    if event.succeeded and payment.status != PaymentStatus.SUCCEEDED:
-        payment.status = PaymentStatus.SUCCEEDED
-        payment.raw_payload = event.raw_payload
-        db.session.commit()
-        mark_order_paid(payment.order)
-    elif not event.succeeded:
-        payment.status = PaymentStatus.FAILED
-        payment.raw_payload = event.raw_payload
-        db.session.commit()
-
+    _handle_webhook_event(event)
     return {"status": "ok"}, 200
+
+
+@bp.route("/newebpay/notify", methods=["POST"])
+@csrf.exempt
+def newebpay_notify():
+    """藍新 NewebPay 背景通知（server 對 server）。依他們的規範，收到後必須回傳純文字 "1|OK"，
+    否則藍新會判定失敗並重試通知。"""
+    provider = get_provider()
+    if provider.name != "newebpay":
+        abort(404)
+    try:
+        event = provider.parse_webhook(request)
+    except Exception as e:
+        current_app.logger.warning("newebpay notify 驗證失敗：%s", e)
+        return "0|FAIL", 400
+
+    _handle_webhook_event(event)
+    return "1|OK", 200
+
+
+@bp.route("/newebpay/return", methods=["GET", "POST"])
+@csrf.exempt
+def newebpay_return():
+    """藍新 NewebPay 讓買家付款完成後，瀏覽器導回站內的頁面（僅供顯示用，
+    訂單是否真的付款成功以 /newebpay/notify 的背景通知為準）。"""
+    try:
+        order_id = int(request.args.get("order_id"))
+    except (TypeError, ValueError):
+        return redirect(url_for("main.index"))
+    return redirect(url_for("orders.detail", order_id=order_id))
 
 
 @bp.route("/<int:order_id>/start-shopping", methods=["POST"])
