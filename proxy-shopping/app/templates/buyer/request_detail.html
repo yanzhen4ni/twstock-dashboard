@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ req.title }}{% endblock %}
+{% block content %}
+<h2>{{ req.title }}</h2>
+<p class="text-muted">狀態：<span class="badge bg-secondary">{{ req.status.value }}</span>　建立於 {{ req.created_at.strftime("%Y-%m-%d %H:%M") }}</p>
+<p>{{ req.description }}</p>
+{% if req.budget %}<p>預算參考：NT$ {{ req.budget }}</p>{% endif %}
+{% if req.deadline %}<p>希望收到日期：{{ req.deadline }}</p>{% endif %}
+
+{% if req.is_open() %}
+<form method="post" action="{{ url_for('buyer.cancel_request', request_id=req.id) }}"
+      onsubmit="return confirm('確定要取消這個需求嗎？');">
+  {% include "_csrf.html" %}
+  <button class="btn btn-outline-danger btn-sm">取消需求</button>
+</form>
+{% endif %}
+
+<hr>
+<h4>收到的報價（{{ offers|length }}）</h4>
+<div class="row g-3">
+{% for o in offers %}
+  <div class="col-md-6">
+    <div class="card {{ 'border-success' if o.status.value == 'accepted' else '' }}">
+      <div class="card-body">
+        <h5 class="card-title">{{ o.listing.name }} × {{ o.quantity }}</h5>
+        <p class="card-text mb-1">代買家：{{ o.shopper.name }}</p>
+        <p class="card-text mb-1">預計 {{ o.estimated_days }} 天</p>
+        <p class="card-text mb-1">你需支付總額：<strong>NT$ {{ offer_totals[o.id] }}</strong></p>
+        {% if o.note %}<p class="card-text text-muted">備註：{{ o.note }}</p>{% endif %}
+        <span class="badge bg-info text-dark">{{ o.status.value }}</span>
+        {% if req.is_open() and o.status.value == "pending" %}
+        <form method="post" action="{{ url_for('buyer.accept', offer_id=o.id) }}" class="mt-2">
+          {% include "_csrf.html" %}
+          <button class="btn btn-success btn-sm">接受這個報價</button>
+        </form>
+        {% endif %}
+        {% if o.status.value == "accepted" and req.order %}
+        <a class="btn btn-primary btn-sm mt-2" href="{{ url_for('orders.detail', order_id=req.order.id) }}">查看訂單</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% else %}
+  <p class="text-muted">還沒有代買家回覆。</p>
+{% endfor %}
+</div>
+{% endblock %}

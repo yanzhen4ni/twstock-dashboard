@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}通知{% endblock %}
+{% block content %}
+<h2>通知</h2>
+<div class="list-group">
+  {% for n in items %}
+  <div class="list-group-item">
+    <div class="d-flex justify-content-between">
+      <strong>{{ n.title }}</strong>
+      <small class="text-muted">{{ n.created_at.strftime("%Y-%m-%d %H:%M") }}</small>
+    </div>
+    <div>{{ n.body }}</div>
+  </div>
+  {% else %}
+  <p class="text-muted">目前沒有通知。</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}使用者管理{% endblock %}
+{% block content %}
+<h2>使用者管理</h2>
+<table class="table align-middle">
+  <thead><tr><th>Email</th><th>姓名</th><th>角色</th><th>已驗證</th><th>狀態</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.email }}</td>
+      <td>{{ u.name }}</td>
+      <td>{{ u.roles()|join('、') }}</td>
+      <td>{{ '是' if u.email_verified else '否' }}</td>
+      <td>{{ '啟用' if u.is_active_account else '停用' }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin.toggle_active', user_id=u.id) }}">
+          {% include "_csrf.html" %}
+          <button class="btn btn-sm btn-outline-secondary">{{ '停用' if u.is_active_account else '啟用' }}</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

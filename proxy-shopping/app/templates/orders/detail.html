@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}訂單 #{{ order.id }}{% endblock %}
+{% block content %}
+<h2>訂單 #{{ order.id }}</h2>
+<p class="text-muted">需求：{{ order.request.title }}　狀態：<span class="badge bg-info text-dark">{{ order.status.value }}</span></p>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card"><div class="card-body">
+      <h6 class="card-subtitle text-muted">買家支付總額</h6>
+      <p class="fs-4">NT$ {{ order.total_amount }}</p>
+      <small>買家：{{ order.buyer.name }}</small>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card"><div class="card-body">
+      <h6 class="card-subtitle text-muted">代買家分潤（{{ (order.shopper_share*100)|round(1) }}%）</h6>
+      <p class="fs-4">NT$ {{ order.shopper_amount }}</p>
+      <small>代買家：{{ order.shopper.name }}</small>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card"><div class="card-body">
+      <h6 class="card-subtitle text-muted">賣家分潤（{{ (order.seller_share*100)|round(1) }}%）</h6>
+      <p class="fs-4">NT$ {{ order.seller_amount }}</p>
+      <small>賣家：{{ order.seller.name }}</small>
+    </div></div>
+  </div>
+</div>
+<p class="text-muted">平台抽成（{{ (order.platform_share*100)|round(1) }}%）：NT$ {{ order.platform_amount }}</p>
+<p>預計採購天數：{{ order.estimated_days }} 天</p>
+
+{% if current_user.id == order.buyer_id and order.status.value == "pending_payment" %}
+<form method="post" action="{{ url_for('orders.checkout', order_id=order.id) }}">
+  {% include "_csrf.html" %}
+  <button class="btn btn-primary">前往付款</button>
+</form>
+{% endif %}
+
+{% if current_user.id == order.shopper_id and order.status.value == "paid" %}
+<form method="post" action="{{ url_for('orders.start_shopping', order_id=order.id) }}">
+  {% include "_csrf.html" %}
+  <button class="btn btn-secondary">標記為採購中</button>
+</form>
+{% endif %}
+
+{% if current_user.id == order.buyer_id and order.status.value in ["paid", "shopping"] %}
+<form method="post" action="{{ url_for('orders.confirm_received', order_id=order.id) }}"
+      onsubmit="return confirm('確認已收到商品嗎？確認後款項將撥付給代買家與賣家。');">
+  {% include "_csrf.html" %}
+  <button class="btn btn-success">確認收到，完成訂單</button>
+</form>
+{% endif %}
+
+{% if order.status.value == "completed" %}
+<div class="alert alert-success mt-3">訂單已完成，感謝使用！</div>
+  {% if current_user.id in [order.shopper_id, order.seller_id] %}
+    {% if order.payout_confirmed %}
+    <p class="text-muted">款項已於 {{ order.payout_confirmed_at.strftime("%Y-%m-%d") }} 撥款完成。</p>
+    {% else %}
+    <p class="text-muted">款項將由平台人工撥款給你，請留意通知。</p>
+    {% endif %}
+  {% endif %}
+{% endif %}
+{% endblock %}

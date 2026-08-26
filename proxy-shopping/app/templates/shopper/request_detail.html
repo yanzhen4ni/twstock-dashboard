@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_formhelpers.html" import render_field %}
+{% block title %}{{ req.title }}{% endblock %}
+{% block content %}
+<h2>{{ req.title }}</h2>
+<p class="text-muted">買家：{{ req.buyer.name }}　狀態：<span class="badge bg-secondary">{{ req.status.value }}</span></p>
+<p>{{ req.description }}</p>
+{% if req.budget %}<p>預算參考：NT$ {{ req.budget }}</p>{% endif %}
+{% if req.deadline %}<p>希望收到日期：{{ req.deadline }}</p>{% endif %}
+
+{% if my_offers %}
+<div class="alert alert-info">你已對這個需求送出過報價，狀態：{{ my_offers[0].status.value }}</div>
+{% endif %}
+
+{% if req.status.value == "open" and not my_offers %}
+<hr>
+<h4>送出報價</h4>
+<p class="text-muted">選擇一個賣家商品作為採購來源，系統會依目前分潤比例（賣家 {{ (seller_share*100)|round(0) }}%）自動算出買家需支付的總額。</p>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ render_field(form.listing_id) }}
+  {{ render_field(form.quantity) }}
+  {{ render_field(form.estimated_days) }}
+  {{ render_field(form.note) }}
+  {{ form.submit(class="btn btn-primary") }}
+</form>
+{% endif %}
+{% endblock %}

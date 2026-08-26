@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}所有訂單{% endblock %}
+{% block content %}
+<h2>所有訂單</h2>
+<p class="text-muted small">目前分帳撥款是人工流程：訂單完成後，管理員用銀行轉帳／金流商後台把錢付給代買家與賣家，再回來這裡標記已撥款。</p>
+<table class="table align-middle">
+  <thead><tr><th>編號</th><th>需求</th><th>買家</th><th>代買家</th><th>賣家</th><th>總額</th><th>狀態</th><th>撥款</th><th></th></tr></thead>
+  <tbody>
+  {% for order in orders %}
+    <tr>
+      <td>#{{ order.id }}</td>
+      <td>{{ order.request.title }}</td>
+      <td>{{ order.buyer.name }}</td>
+      <td>{{ order.shopper.name }}（NT$ {{ order.shopper_amount }}）</td>
+      <td>{{ order.seller.name }}（NT$ {{ order.seller_amount }}）</td>
+      <td>NT$ {{ order.total_amount }}</td>
+      <td><span class="badge bg-info text-dark">{{ order.status.value }}</span></td>
+      <td>
+        {% if order.payout_confirmed %}
+          <span class="badge bg-success">已撥款</span>
+          <div class="small text-muted">{{ order.payout_confirmed_at.strftime("%Y-%m-%d") }}{% if order.payout_note %}／{{ order.payout_note }}{% endif %}</div>
+        {% elif order.status.value == "completed" %}
+          <form method="post" action="{{ url_for('admin.mark_payout', order_id=order.id) }}" class="d-flex gap-1">
+            {% include "_csrf.html" %}
+            <input type="text" name="note" class="form-control form-control-sm" placeholder="備註（選填）">
+            <button class="btn btn-sm btn-outline-success text-nowrap">標記已撥款</button>
+          </form>
+        {% else %}
+          <span class="text-muted small">訂單尚未完成</span>
+        {% endif %}
+      </td>
+      <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('orders.detail', order_id=order.id) }}">查看</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

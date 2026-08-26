@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}我的報價{% endblock %}
+{% block content %}
+<h2>我的報價</h2>
+<table class="table align-middle">
+  <thead><tr><th>需求</th><th>商品</th><th>買家需付</th><th>我可賺</th><th>狀態</th><th></th></tr></thead>
+  <tbody>
+  {% for o in offers %}
+    <tr>
+      <td>{{ o.request.title }}</td>
+      <td>{{ o.listing.name }} × {{ o.quantity }}</td>
+      <td>NT$ {{ totals[o.id] }}</td>
+      <td>NT$ {{ (totals[o.id] * shopper_share) | round(2) }}</td>
+      <td><span class="badge bg-info text-dark">{{ o.status.value }}</span></td>
+      <td>
+        {% if o.status.value == "pending" %}
+        <form method="post" action="{{ url_for('shopper.withdraw_offer', offer_id=o.id) }}">
+          {% include "_csrf.html" %}
+          <button class="btn btn-sm btn-outline-danger">撤回</button>
+        </form>
+        {% elif o.status.value == "accepted" and o.order %}
+        <a class="btn btn-sm btn-primary" href="{{ url_for('orders.detail', order_id=o.order.id) }}">查看訂單</a>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="text-muted">還沒有送出過報價。</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
