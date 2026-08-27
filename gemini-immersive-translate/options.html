@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gemini 沉浸式翻譯 - 設定</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>
+        <img src="icons/icon48.png" alt="" width="28" height="28" />
+        Gemini 沉浸式翻譯 - 設定
+      </h1>
+
+      <section>
+        <h2>Gemini API</h2>
+        <label>
+          API Key
+          <input type="password" id="apiKey" placeholder="貼上你的 Gemini API Key" autocomplete="off" />
+        </label>
+        <p class="hint">
+          還沒有 Key？到
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>
+          免費申請。Key 只會存在你的瀏覽器本機（chrome.storage），不會上傳到任何第三方伺服器。
+        </p>
+
+        <label>
+          模型
+          <select id="model"></select>
+        </label>
+
+        <div class="row">
+          <button id="testKey">測試連線</button>
+          <span id="testResult"></span>
+        </div>
+      </section>
+
+      <section>
+        <h2>翻譯偏好</h2>
+        <label>
+          目標語言
+          <select id="targetLang"></select>
+        </label>
+
+        <label>
+          顯示模式
+          <select id="displayMode">
+            <option value="bilingual">雙語對照（原文＋譯文）</option>
+            <option value="replace">僅顯示譯文（取代原文）</option>
+          </select>
+        </label>
+
+        <label>
+          觸發方式
+          <select id="triggerMode">
+            <option value="manual">手動（點擴充功能圖示或按 Alt+T 才翻譯）</option>
+            <option value="auto">自動（開啟頁面就翻譯）</option>
+          </select>
+        </label>
+      </section>
+
+      <section>
+        <h2>顯示樣式（雙語對照模式）</h2>
+        <label>
+          譯文顏色
+          <input type="color" id="textColor" />
+        </label>
+        <label>
+          譯文字級（相對原文 %）
+          <input type="number" id="fontScale" min="50" max="150" step="5" />
+        </label>
+      </section>
+
+      <section>
+        <h2>進階</h2>
+        <label>
+          同時翻譯請求數（併發數，數字越小越省速率）
+          <input type="number" id="maxConcurrency" min="1" max="5" step="1" />
+        </label>
+        <label>
+          不要自動翻譯的網域（一行一個，例如 github.com）
+          <textarea id="excludedDomains" rows="4" placeholder="example.com&#10;mail.google.com"></textarea>
+        </label>
+      </section>
+
+      <div class="actions">
+        <button id="save" class="primary">儲存設定</button>
+        <span id="saveResult"></span>
+      </div>
+    </div>
+
+    <script src="common.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
