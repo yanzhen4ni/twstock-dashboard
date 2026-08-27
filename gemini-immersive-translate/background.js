@@ -116,6 +116,52 @@ function langLabel(code) {
   return found ? found.label : code;
 }
 
+// ---- 免費 Google 翻譯備援（沒有設定 Gemini API Key 時使用） ----
+// 用的是瀏覽器擴充功能常見的公開 JSON 端點，不需要金鑰，但屬非官方介面，
+// 品質、穩定度與速率限制都不保證，僅作為沒有 Gemini Key 時的備援方案。
+const GOOGLE_TRANSLATE_ENDPOINT = "https://translate.googleapis.com/translate_a/single";
+
+async function mapWithConcurrency(items, limit, fn) {
+  const results = new Array(items.length);
+  let cursor = 0;
+  async function worker() {
+    while (cursor < items.length) {
+      const i = cursor++;
+      results[i] = await fn(items[i], i);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
+async function translateOneGoogle(text, targetLang) {
+  const params = new URLSearchParams({
+    client: "gtx",
+    sl: "auto",
+    tl: targetLang,
+    dt: "t",
+    q: text,
+  });
+  const resp = await fetch(`${GOOGLE_TRANSLATE_ENDPOINT}?${params.toString()}`);
+  if (!resp.ok) {
+    throw new Error(`Google 翻譯錯誤（${resp.status}）`);
+  }
+  const data = await resp.json();
+  const segments = data?.[0] || [];
+  return segments.map((seg) => seg?.[0] || "").join("");
+}
+
+async function callGoogleTranslateFree(texts, targetLang) {
+  return mapWithConcurrency(texts, 4, async (text) => {
+    try {
+      return await translateOneGoogle(text, targetLang);
+    } catch (err) {
+      console.warn("[Gemini沉浸式翻譯] Google 翻譯備援失敗，保留原文：", err.message);
+      return text;
+    }
+  });
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (!message || typeof message !== "object") return false;
 
@@ -123,16 +169,25 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     (async () => {
       try {
         const config = await getConfig();
+        const targetLang = message.targetLang || config.targetLang;
+
+        if (!config.apiKey) {
+          // 沒有設定 Gemini API Key（沒有「會員」金鑰）就退回免費 Google 翻譯
+          const translations = await callGoogleTranslateFree(message.texts, targetLang);
+          sendResponse({ ok: true, translations, engine: "google" });
+          return;
+        }
+
         queue.setConcurrency(config.maxConcurrency);
         const translations = await queue.push(() =>
           callGeminiTranslate({
             texts: message.texts,
             model: message.model || config.model,
             apiKey: config.apiKey,
-            targetLangLabel: langLabel(message.targetLang || config.targetLang),
+            targetLangLabel: langLabel(targetLang),
           })
         );
-        sendResponse({ ok: true, translations });
+        sendResponse({ ok: true, translations, engine: "gemini" });
       } catch (err) {
         sendResponse({ ok: false, error: err.message || String(err) });
       }

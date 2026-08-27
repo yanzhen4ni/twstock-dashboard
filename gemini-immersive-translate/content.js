@@ -198,7 +198,7 @@
   async function enableTranslation() {
     if (!config) config = await getConfig();
     if (!config.apiKey) {
-      showToast("尚未設定 Gemini API Key，請點擴充功能圖示進入設定頁。");
+      showToast("未設定 Gemini API Key，將改用免費的 Google 翻譯（品質較不穩定）。");
     }
     enabled = true;
     setSessionState(true);
