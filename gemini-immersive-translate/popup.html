@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gemini 沉浸式翻譯</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icons/icon48.png" alt="" width="24" height="24" />
+      <h1>Gemini 沉浸式翻譯</h1>
+    </header>
+
+    <main>
+      <div id="apiWarning" class="warning hidden">
+        尚未設定 Gemini API Key，將改用免費的 Google 翻譯。<a href="#" id="openOptionsFromWarning">前往設定 Gemini</a>
+      </div>
+
+      <div class="row">
+        <span>此頁面翻譯</span>
+        <label class="switch">
+          <input type="checkbox" id="toggleSwitch" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="row">
+        <label for="quickLang">翻成</label>
+        <select id="quickLang"></select>
+      </div>
+
+      <div class="row">
+        <label for="quickMode">顯示模式</label>
+        <select id="quickMode">
+          <option value="bilingual">雙語對照</option>
+          <option value="replace">僅顯示譯文</option>
+        </select>
+      </div>
+
+      <button id="translateSelectionHint" class="ghost">
+        提示：選取文字後按右鍵可單句翻譯
+      </button>
+    </main>
+
+    <footer>
+      <button id="openOptions">設定</button>
+      <span class="shortcut">快捷鍵：Alt+T</span>
+    </footer>
+
+    <script src="common.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

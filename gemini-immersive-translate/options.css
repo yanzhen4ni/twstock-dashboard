@@ -1,0 +1,109 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 24px;
+  font-family: -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  color: #202124;
+  background: #f7f8fa;
+}
+.container {
+  max-width: 560px;
+  margin: 0 auto;
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px 28px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+h2 {
+  font-size: 14px;
+  color: #5f6368;
+  margin: 0 0 12px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 6px;
+}
+section {
+  margin: 20px 0;
+}
+label {
+  display: block;
+  font-size: 13px;
+  color: #333;
+  margin-bottom: 12px;
+}
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  border: 1px solid #d0d3d8;
+  border-radius: 6px;
+  font-family: inherit;
+}
+input[type="color"] {
+  width: 60px;
+  padding: 2px;
+}
+input[type="number"] {
+  width: 120px;
+}
+textarea {
+  resize: vertical;
+}
+.hint {
+  font-size: 12px;
+  color: #777;
+  margin: -6px 0 14px;
+  line-height: 1.5;
+}
+.hint a {
+  color: #1a73e8;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #d0d3d8;
+  background: #fff;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+button.primary {
+  background: #4285f4;
+  border-color: #4285f4;
+  color: #fff;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+#testResult,
+#saveResult {
+  font-size: 12px;
+  color: #5f6368;
+}
+#testResult.ok,
+#saveResult.ok {
+  color: #188038;
+}
+#testResult.error,
+#saveResult.error {
+  color: #d93025;
+}
